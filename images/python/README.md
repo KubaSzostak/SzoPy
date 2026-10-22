@@ -41,7 +41,7 @@ services:
     command: python main.py
 ```
 
-Set `user:` to the owner of the mounted folders; `HOME` is `/home/szo`,
+Set `user:` to the owner of the mounted folders; `HOME` is `/home/app`,
 writable by any uid. `SZO_VERSION: "0.1.0"` in `environment:` installs
 that `szo` at every start instead of the baked-in newest release.
 

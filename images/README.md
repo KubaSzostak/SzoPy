@@ -46,7 +46,7 @@ Common to all images:
 - Python packages: `szo`, `psycopg` (v3, with the C speedup), `sqlalchemy`,
   `requests`, `python-dotenv`, `pyyaml`, `numpy`, `pandas`, `polars`,
   `pyarrow`, `openpyxl`, `xlsxwriter`, `tabulate`, `structlog`, `pytest`
-- working directory `/app`, default command `bash`, `HOME=/home/szo`
+- working directory `/app`, default command `bash`, `HOME=/home/app`
 - an entrypoint that prints the image name and the Python, psql and GDAL
   versions to stderr on every start, installs the szo of `SZO_VERSION`
   when that variable is set, prints the szo version, then runs the command
@@ -71,7 +71,7 @@ services:
     command: python main.py
 ```
 
-`HOME` is `/home/szo`, writable by any uid, so caches and `pip install
+`HOME` is `/home/app`, writable by any uid, so caches and `pip install
 --user` work whatever `user:` says.
 
 ## gdalbox, the workbench
@@ -83,12 +83,12 @@ The Dockerfile mirrors `gdalpy/Dockerfile`; a change to one is made to the
 other.
 
 - The container starts as root and runs `sshd`, which logs in the user
-  `szo` and nobody else. No `user:` in the compose file; `PUID` and
-  `PGID` set szo's uid and gid at start instead.
+  `app` and nobody else. No `user:` in the compose file; `PUID` and
+  `PGID` set app's uid and gid at start instead.
 - Key authentication only. The client's public key goes into
-  `/home/szo/.ssh/authorized_keys`, folder mode `700`, file mode `600`,
+  `/home/app/.ssh/authorized_keys`, folder mode `700`, file mode `600`,
   owned by `PUID`.
-- Mount `/home/szo` and `/etc/ssh/keys` from the host. The home keeps
+- Mount `/home/app` and `/etc/ssh/keys` from the host. The home keeps
   dotfiles, `tmux` config and `pip install --user` packages; the key folder
   keeps the ed25519 host key the entrypoint generates on the first start,
   so the client sees the same server identity after a recreate.
@@ -96,8 +96,8 @@ other.
   conda path is written to `/etc/environment`, which PAM applies to every
   login, including `ssh host python script.py`.
 - `SZO_VERSION` is installed into the conda environment, not with
-  `--user`: the entrypoint runs as root and a user install would land in
-  root's home, invisible to szo.
+  `--user`: the entrypoint runs as root, so a `--user` install would go to
+  root's home, which `app` does not see.
 
 ## Choosing the szo version at start
 

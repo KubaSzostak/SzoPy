@@ -46,8 +46,8 @@ ENV PATH=$CONDA_DIR/envs/szo/bin:$PATH
 RUN pip install --no-cache-dir szo
 
 # A home writable by any uid, so pip --user and config caches work under user:.
-RUN mkdir -m 1777 /home/szo
-ENV HOME=/home/szo
+RUN mkdir -m 1777 /home/app
+ENV HOME=/home/app
 
 WORKDIR /app
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
