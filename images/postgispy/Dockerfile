@@ -13,7 +13,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # psql and the PostGIS loaders (shp2pgsql, pgsql2shp, raster2pgsql) from PGDG.
 # The postgis package holds the commands only, no server.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
         ca-certificates curl gnupg \
     && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
         | gpg --dearmor -o /usr/share/keyrings/postgresql.gpg \
@@ -39,6 +40,7 @@ RUN $CONDA_DIR/bin/conda create -y -n szo -c conda-forge \
         numpy pandas polars pyarrow \
         openpyxl xlsxwriter tabulate \
         structlog pytest \
+        opentelemetry-sdk opentelemetry-exporter-otlp-proto-http sentry-sdk \
     && $CONDA_DIR/bin/conda clean -afy
 
 ENV PATH=$CONDA_DIR/envs/szo/bin:$PATH

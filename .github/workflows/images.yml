@@ -6,6 +6,8 @@ on:
     paths:
       - "images/**"
       - ".github/workflows/images.yml"
+  schedule:
+    - cron: "0 3 * * 1"
   workflow_dispatch:
 
 jobs:

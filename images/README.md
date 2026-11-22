@@ -45,7 +45,8 @@ Common to all images:
 - `git` and `rclone`
 - Python packages: `szo`, `psycopg` (v3, with the C speedup), `sqlalchemy`,
   `requests`, `python-dotenv`, `pyyaml`, `numpy`, `pandas`, `polars`,
-  `pyarrow`, `openpyxl`, `xlsxwriter`, `tabulate`, `structlog`, `pytest`
+  `pyarrow`, `openpyxl`, `xlsxwriter`, `tabulate`, `structlog`, `pytest`,
+  `opentelemetry-sdk`, `opentelemetry-exporter-otlp-proto-http`, `sentry-sdk`
 - working directory `/app`, default command `bash`, `HOME=/home/app`
 - an entrypoint that prints the image name and the Python, psql and GDAL
   versions to stderr on every start, installs the szo of `SZO_VERSION`

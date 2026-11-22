@@ -26,7 +26,8 @@ Source and the full description of all three images:
   `matplotlib`, `h3-py`, `duckdb`
 - `szo`, `psycopg` (v3), `sqlalchemy`, `requests`, `python-dotenv`,
   `pyyaml`, `numpy`, `pandas`, `polars`, `pyarrow`, `openpyxl`,
-  `xlsxwriter`, `tabulate`, `structlog`, `pytest`
+  `xlsxwriter`, `tabulate`, `structlog`, `pytest`,
+  `opentelemetry-sdk`, `opentelemetry-exporter-otlp-proto-http`, `sentry-sdk`
 - working directory `/app`, default command `bash`, runs as root
 - every start prints the image name, tool versions and the szo version
   to stderr, after installing the `szo` named by `SZO_VERSION`, if set
