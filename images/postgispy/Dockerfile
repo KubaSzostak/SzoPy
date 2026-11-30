@@ -21,7 +21,7 @@ RUN apt-get update && apt-get upgrade -y \
     && echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt resolute-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update && apt-get install -y --no-install-recommends \
-        postgresql-client-${PG_VERSION} postgis git rclone \
+        postgresql-client-${PG_VERSION} postgis git rclone ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 ENV CONDA_DIR=/opt/conda

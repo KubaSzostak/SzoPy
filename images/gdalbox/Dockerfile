@@ -22,7 +22,7 @@ RUN apt-get update && apt-get upgrade -y \
     && echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt resolute-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update && apt-get install -y --no-install-recommends \
-        postgresql-client postgis git rclone \
+        postgresql-client postgis git rclone ffmpeg \
         openssh-server tmux sudo nano htop \
     && rm -rf /var/lib/apt/lists/*
 

@@ -42,7 +42,7 @@ Common to all images:
   `pip` and `pytest` work without activation
 - `psql` and the PostGIS loaders `shp2pgsql`, `pgsql2shp`, `raster2pgsql`
   from the PGDG apt repository; no PostgreSQL server
-- `git` and `rclone`
+- `git`, `rclone` and `ffmpeg`
 - Python packages: `szo`, `psycopg` (v3, with the C speedup), `sqlalchemy`,
   `requests`, `python-dotenv`, `pyyaml`, `numpy`, `pandas`, `polars`,
   `pyarrow`, `openpyxl`, `xlsxwriter`, `tabulate`, `structlog`, `pytest`,
