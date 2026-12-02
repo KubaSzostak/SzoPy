@@ -48,7 +48,7 @@ Secret = typing.Annotated[_T, _SecretMarker]
 
 The attribute stays a plain value; only library-controlled output
 (``repr()``, ``--help``, ``print_config()``, the reports) masks it. Secret settings additionally accept the
-``NAME_FILE`` env indirection (the value is read from the referenced file).
+``NAME_FILE`` env indirection (the value is read from the referenced file), as list and NamedTuple settings do.
 """
 
 
@@ -58,6 +58,11 @@ class SettingAnnotation(NamedTuple):
     is_secret: bool
     is_optional: bool  # the annotation was T | None (is nullable)
     selectors: frozenset[ItemSelector] = frozenset()  # selector types declared in the union: list[str] | AllItems
+
+    @property
+    def has_file_form(self) -> bool:
+        """True when ``NAME_FILE`` may name a file that holds the value: secrets, lists and NamedTuples."""
+        return self.is_secret or typing.get_origin(self.setting_type) is list or convert.is_named_tuple(self.setting_type)
 
 
 def get_setting_metadata(setting_metadata: tuple) -> tuple[bool, str]:
@@ -88,6 +93,9 @@ def get_setting_fallback(setting_type: object, is_optional: bool) -> object:
         return []
     if typing.get_origin(setting_type) is Literal:
         return typing.get_args(setting_type)[0]
+    if convert.is_named_tuple(setting_type):
+        # No value can be synthesized for the fields; the setting is required anyway.
+        return None
     raise TypeError(f"unsupported config setting type {setting_type!r}")
 
 

@@ -1,6 +1,7 @@
 """The runtime setting model: one setting's value resolved from the sources and frozen."""
 
 import shlex
+import typing
 
 from collections.abc import Mapping
 from pathlib import Path
@@ -19,11 +20,22 @@ def get_value_text(value: object) -> str:
     """Source-form text of a value: what a consumer could type to provide it."""
     if isinstance(value, bool):
         return "true" if value else "false"
+    if convert.is_named_tuple(type(value)):
+        return convert.to_json_text(value)
     if isinstance(value, list):
+        # The comma form cannot hold a NamedTuple, nor an item that has a comma itself.
+        if any(convert.is_named_tuple(type(item)) or isinstance(item, str) and "," in item for item in value):
+            return convert.to_json_text(value)
         return ",".join(str(item) for item in value)
     if isinstance(value, ItemSelector):
         return f"{SELECTOR_SIGIL}{value.value}"
     return str(value)
+
+
+def _get_fields_text(setting_type: object) -> str:
+    """Comma-joined field names of a NamedTuple setting or of its list items; empty for other types."""
+    item_type = typing.get_args(setting_type)[0] if typing.get_origin(setting_type) is list else setting_type
+    return ", ".join(item_type._fields) if convert.is_named_tuple(item_type) else ""  # type: ignore[attr-defined]
 
 
 class SettingBinding(NamedTuple):
@@ -59,6 +71,9 @@ class Setting(NamedTuple):
         choices_text = get_choices_text(self.annotation.setting_type)
         if choices_text:
             annotations.append(f"choices: {choices_text}")
+        fields_text = _get_fields_text(self.annotation.setting_type)
+        if fields_text:
+            annotations.append(f"fields: {fields_text}")
         if self.annotation.selectors:
             annotations.append(f"selectors: {get_selectors_text(self.annotation.selectors)}")
         if self.annotation.is_secret:
@@ -73,7 +88,7 @@ class Setting(NamedTuple):
     @property
     def env_text(self) -> str:
         env_line = f"env: {self.binding.env_name}"
-        if self.annotation.is_secret:
+        if self.annotation.has_file_form:
             env_line += f" | {self.binding.env_name}_FILE"
         return env_line
     
@@ -165,8 +180,8 @@ class SettingBuilder:
         if self.binding.env_name in env:
             return self._set_config_value(env.get(self.binding.env_name), env_source)
 
-        if not self.annotation.is_secret:
-            # NAME_FILE indirection (docker/k8s mounted secrets) is for Secret settings only.
+        if not self.annotation.has_file_form:
+            # NAME_FILE indirection is for mounted secrets and for values too long for a variable.
             return False
 
         config_file = env.get(self.binding.env_name + "_FILE", None)

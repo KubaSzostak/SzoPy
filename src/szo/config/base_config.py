@@ -6,6 +6,7 @@ from pathlib import Path
 from collections.abc import Mapping
 from typing import Any, Callable, ClassVar, Collection, Literal, TextIO
 
+from szo import convert
 from szo.config.args import parse_args
 from szo.config.setting import Setting, SettingBinding, SettingBuilder
 from szo.config.annotations import ItemSelector, SettingAnnotation, get_selectors_text, get_setting_annotation, get_setting_fallback
@@ -38,6 +39,8 @@ def _get_default_error(
         if value in typing.get_args(setting_type):
             return None
         return f"{value!r} is not one of: {get_choices_text(setting_type)}"
+    if convert.is_named_tuple(setting_type):
+        return None if isinstance(value, setting_type) else f"{value!r} is not a valid {get_type_text(setting_type)}"  # type: ignore[arg-type]
     if typing.get_origin(setting_type) is list:
         if not isinstance(value, list):
             return f"{value!r} is not a valid {get_type_text(setting_type)}"
