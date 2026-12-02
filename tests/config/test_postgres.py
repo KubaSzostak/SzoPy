@@ -15,11 +15,18 @@ class TestPostgresConfig:
         assert pg.user == "postgres"
         assert pg.password == "pw"
 
-    def test_password_is_secret_and_required(self):
+    def test_password_is_secret_and_optional(self):
         pg = make_pg()
         assert pg._settings["password"].annotation.is_secret is True
         missing = PostgresConfig(args={}, environ={}, dotenv={})
-        assert missing.is_valid() is False
+        assert missing.is_valid() is True
+        assert missing.password is None
+
+    def test_password_is_read_from_a_file(self, tmp_path):
+        password_file = tmp_path / "db_password"
+        password_file.write_text("pw from file\n", encoding="utf-8")
+        pg = PostgresConfig(args={}, environ={"PASSWORD_FILE": str(password_file)}, dotenv={})
+        assert pg.password == "pw from file"
 
     def test_nested_binding_names(self):
         class AppConfig(BaseConfig):
@@ -42,6 +49,10 @@ class TestConnectKwargs:
             "password": "pw",
         }
 
+    def test_password_omitted_when_not_provided(self):
+        pg = PostgresConfig(args={}, environ={}, dotenv={})
+        assert pg.connect_kwargs() == {"host": "localhost", "port": 5432, "dbname": "postgres", "user": "postgres"}
+
     def test_optional_parameters_included(self):
         kwargs = make_pg().connect_kwargs(connect_timeout=10, sslmode="require", application_name="myapp")
         assert kwargs["connect_timeout"] == 10
@@ -58,6 +69,10 @@ class TestConnectKwargs:
 class TestConninfo:
     def test_core_string(self):
         assert make_pg().conninfo() == "host=localhost port=5432 dbname=postgres user=postgres password=pw"
+
+    def test_password_omitted_when_not_provided(self):
+        pg = PostgresConfig(args={}, environ={}, dotenv={})
+        assert pg.conninfo(sslmode="require") == "host=localhost port=5432 dbname=postgres user=postgres sslmode=require"
 
     def test_optional_parameters_appended(self):
         conninfo = make_pg().conninfo(connect_timeout=10, sslmode="require", application_name="myapp")

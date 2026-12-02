@@ -19,13 +19,17 @@ def _quote_conninfo_value(value: str) -> str:
 
 
 class PostgresConfig(BaseConfig):
-    """PostgreSQL connection settings."""
+    """PostgreSQL connection settings.
+
+    Without a password, libpq looks it up itself: in the ``PGPASSWORD``
+    variable, then in the pgpass file (``PGPASSFILE``, by default ``~/.pgpass``).
+    """
 
     host: Annotated[str, "PostgreSQL server host"] = "localhost"
     port: Annotated[int, "PostgreSQL server port"] = 5432
     dbname: Annotated[str, "PostgreSQL database name"] = "postgres"
     user: Annotated[str, "PostgreSQL database user"] = "postgres"
-    password: Annotated[Secret[str], "PostgreSQL database password"]
+    password: Annotated[Secret[str] | None, "PostgreSQL database password; without it libpq uses its pgpass file"] = None
 
     def connect_kwargs(
         self,
@@ -35,15 +39,16 @@ class PostgresConfig(BaseConfig):
     ) -> dict[str, str | int]:
         """Keyword arguments for ``psycopg.connect(**config.connect_kwargs())``.
 
-        The optional parameters are included only when provided.
+        The password and the optional parameters are included only when provided.
         """
         kwargs: dict[str, str | int] = {
             "host": self.host,
             "port": self.port,
             "dbname": self.dbname,
             "user": self.user,
-            "password": self.password,
         }
+        if self.password is not None:
+            kwargs["password"] = self.password
         if connect_timeout is not None:
             kwargs["connect_timeout"] = connect_timeout
         if sslmode is not None:
@@ -60,16 +65,17 @@ class PostgresConfig(BaseConfig):
     ) -> str:
         """libpq connection string: ``host=... port=... dbname=... user=... password=...``.
 
-        The optional parameters are appended only when provided. The result
-        contains the password in clear text — do not log it.
+        The password and the optional parameters are appended only when
+        provided. The result contains the password in clear text — do not log it.
         """
         parts = {
             "host": self.host,
             "port": str(self.port),
             "dbname": self.dbname,
             "user": self.user,
-            "password": self.password,
         }
+        if self.password is not None:
+            parts["password"] = self.password
         if connect_timeout is not None:
             parts["connect_timeout"] = str(connect_timeout)
         if sslmode is not None:

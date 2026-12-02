@@ -61,7 +61,10 @@ def main() -> None:
     if config.verbose:
         # repr() masks Secret settings — the whole config is safe to print or log.
         print(f"config: {config!r}")
-    print(f"connecting: {config.db.conninfo().replace(config.db.password, '***')}")
+    conninfo = config.db.conninfo()
+    if config.db.password:
+        conninfo = conninfo.replace(config.db.password, "***")
+    print(f"connecting: {conninfo}")
 
 
 if __name__ == "__main__":
