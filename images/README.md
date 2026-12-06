@@ -52,6 +52,9 @@ Common to all images:
   versions to stderr on every start, installs the szo of `SZO_VERSION`
   when that variable is set, prints the szo version, then runs the command
 
+`python` adds PyAV (`av`, from 14 and below 17), to read and cut audio and
+video files from Python.
+
 `postgispy`, `gdalpy` and `gdalbox` add the geo set: `gdal`, `shapely`,
 `fiona`, `pyogrio`, `rasterio`, `geopandas`, `matplotlib`, `h3-py`, `duckdb`.
 
@@ -155,6 +158,7 @@ Smoke test:
 docker run --rm xszo/python:3.14 python --version
 docker run --rm xszo/python:3.14 psql --version
 docker run --rm xszo/python:3.14 python -c "import szo, psycopg; print(szo.__version__)"
+docker run --rm xszo/python:3.14 python -c "import av; print(av.__version__)"
 docker run --rm xszo/gdalpy:3.13 python -c "from osgeo import gdal; print(gdal.__version__)"
 docker run --rm xszo/postgispy:18 raster2pgsql 2>&1 | head -1
 docker run --rm xszo/gdalbox:3.13 /usr/sbin/sshd -t

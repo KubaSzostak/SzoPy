@@ -25,6 +25,8 @@ Source and the full description of all three images:
   `pyyaml`, `numpy`, `pandas`, `polars`, `pyarrow`, `openpyxl`,
   `xlsxwriter`, `tabulate`, `structlog`, `pytest`,
   `opentelemetry-sdk`, `opentelemetry-exporter-otlp-proto-http`, `sentry-sdk`
+- PyAV (`av`, from 14 and below 17) with conda-forge's FFmpeg libraries, to
+  read and cut audio and video files from Python
 - working directory `/app`, default command `bash`, runs as root
 - every start prints the image name, tool versions and the szo version
   to stderr, after installing the `szo` named by `SZO_VERSION`, if set

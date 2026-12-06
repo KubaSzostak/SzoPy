@@ -30,6 +30,7 @@ RUN curl -fsSL https://github.com/conda-forge/miniforge/releases/latest/download
     && bash /tmp/miniforge.sh -b -p $CONDA_DIR \
     && rm /tmp/miniforge.sh
 
+# PyAV (av) stays below 17: faster-whisper 1.2.1 cannot read audio with a newer one.
 RUN $CONDA_DIR/bin/conda create -y -n szo -c conda-forge \
         python=${PYTHON_VERSION} \
         psycopg psycopg-c sqlalchemy \
@@ -38,6 +39,7 @@ RUN $CONDA_DIR/bin/conda create -y -n szo -c conda-forge \
         openpyxl xlsxwriter tabulate \
         structlog pytest \
         opentelemetry-sdk opentelemetry-exporter-otlp-proto-http sentry-sdk \
+        "av>=14,<17" \
     && $CONDA_DIR/bin/conda clean -afy
 
 ENV PATH=$CONDA_DIR/envs/szo/bin:$PATH
